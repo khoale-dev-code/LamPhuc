@@ -1,0 +1,11 @@
+/* Scoped to Work only. The original asymmetric image feed is unchanged. */
+.mh-work.mh-work-empty {
+  display: grid;
+  place-items: center;
+  min-height: calc(100svh - 105px);
+  padding: calc(var(--header-height, 72px) + 32px) 24px 48px;
+}
+.mh-empty-panel { display: grid; justify-items: center; gap: 14px; text-align: center; font-size: 14px; color: #555; }
+.mh-empty-title { font-size: clamp(24px, 4vw, 42px); font-weight: 800; color: #111; letter-spacing: -.04em; }
+.mh-empty-panel a { color: #111; text-decoration: underline; text-underline-offset: 5px; padding: 8px; }
+.mh-sample-credit { font-size: 11px; color: #666; margin: 0; padding: 22px clamp(16px, 3vw, 42px); }

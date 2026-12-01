@@ -1,0 +1,60 @@
+/* CMS fullscreen navigation. Selectors match components/chrome.tsx. */
+html:has(#mh-full-menu[open]), body:has(#mh-full-menu[open]) { overflow: hidden; }
+#mh-full-menu:not([open]) { display: none; }
+#mh-full-menu[open] {
+  position: fixed; inset: 0; display: block; margin: 0; padding: 0;
+  width: 100%; max-width: none; height: 100%; height: 100dvh; max-height: none;
+  box-sizing: border-box; border: 0; border-radius: 0;
+  background: #fff; color: #080808; overflow: auto; overscroll-behavior: contain;
+  touch-action: pan-y; animation: none; font-family: Arial, Helvetica, sans-serif;
+}
+#mh-full-menu::backdrop { background: #fff; }
+#mh-full-menu .mh-full-menu-inner { display: flex; flex-direction: column; min-height: 100%; width: 100%; }
+#mh-full-menu .mh-full-menu-top {
+  position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 23px;
+  padding: 24px 28px 12px; background: #fff; color: #080808; flex: none;
+}
+#mh-full-menu .mh-full-menu-top .mh-name,
+#mh-full-menu .mh-full-menu-top .mh-menu-toggle { background: #fff; color: #080808; }
+#mh-full-menu .mh-full-menu-top .mh-menu-toggle { display: grid; place-items: center; width: 44px; height: 44px; flex: 0 0 44px; }
+#mh-full-menu .mh-full-menu-cross { position: relative; width: 22px; height: 22px; display: block; }
+#mh-full-menu .mh-full-menu-cross::before,
+#mh-full-menu .mh-full-menu-cross::after { content: ''; position: absolute; left: 0; top: 10px; width: 22px; height: 2px; background: currentColor; transform: rotate(45deg); }
+#mh-full-menu .mh-full-menu-cross::after { transform: rotate(-45deg); }
+#mh-full-menu .mh-full-menu-main {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(145px, 0.26fr);
+  align-items: end; flex: 1 0 auto; gap: clamp(32px, 6vw, 100px);
+  padding: clamp(24px, 4vh, 64px) clamp(28px, 8vw, 150px);
+  width: 100%; box-sizing: border-box;
+}
+#mh-full-menu .mh-full-menu-nav { display: flex; flex-direction: column; min-width: 0; width: 100%; }
+#mh-full-menu .mh-full-menu-nav > a {
+  display: grid; grid-template-columns: 28px minmax(0, 1fr) 30px; align-items: baseline; gap: 12px;
+  width: 100%; min-width: 0; color: #080808; text-decoration: none;
+  border-top: 1px solid #dedede; padding: 9px 0 12px;
+  transition: color .2s ease;
+}
+#mh-full-menu .mh-full-menu-nav > a:last-child { border-bottom: 1px solid #dedede; }
+#mh-full-menu .mh-cms-menu-label { display: block; min-width: 0; font-size: clamp(38px, min(6.5vw, 8.4vh), 108px); font-weight: 900; line-height: .98; letter-spacing: -.075em; overflow-wrap: anywhere; }
+#mh-full-menu .mh-full-menu-number { font-size: 11px; color: #595959; font-weight: 400; }
+#mh-full-menu .mh-full-menu-arrow { font-size: clamp(18px, 2vw, 28px); line-height: 1; justify-self: end; }
+#mh-full-menu .mh-full-menu-nav > a:hover { color: #666; }
+#mh-full-menu a:focus-visible, #mh-full-menu button:focus-visible { outline: 2px solid #111; outline-offset: 3px; }
+#mh-full-menu .mh-full-menu-social { display: grid; gap: 18px; padding: 0 0 8px; color: #080808; align-self: end; min-width: 0; width: 100%; }
+#mh-full-menu .mh-full-menu-social p { font-size: 14px; line-height: 1.5; color: #222; margin: 0; letter-spacing: 0; }
+#mh-full-menu .mh-full-menu-social p span { color: #595959; font-size: 12px; }
+#mh-full-menu .mh-full-menu-social a { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 18px; color: #111; padding: 10px 0; border-bottom: 1px solid #dedede; }
+#mh-full-menu .mh-full-menu-social a:hover { text-decoration: underline; text-underline-offset: 4px; }
+#mh-full-menu .mh-full-menu-bottom { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; color: #595959; border-top: 1px solid #dedede; font-size: 11px; padding: 16px 28px max(24px, env(safe-area-inset-bottom)); }
+@media (max-width: 760px) {
+  #mh-full-menu .mh-full-menu-top { gap: 9px; padding: 12px 12px 8px; }
+  #mh-full-menu .mh-full-menu-main { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 32px; padding: 22px 24px 32px; }
+  #mh-full-menu .mh-full-menu-nav > a { grid-template-columns: 21px minmax(0,1fr) 22px; gap: 7px; padding: 10px 0 12px; }
+  #mh-full-menu .mh-cms-menu-label { font-size: clamp(32px, 10vw, 68px); }
+  #mh-full-menu .mh-full-menu-bottom { padding-inline: 24px; }
+}
+@media (max-width: 360px) {
+  #mh-full-menu .mh-full-menu-main { padding-inline: 16px; }
+  #mh-full-menu .mh-full-menu-top .mh-name { font-size: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { #mh-full-menu * { transition: none; } }

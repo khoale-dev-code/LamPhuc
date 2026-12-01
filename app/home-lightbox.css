@@ -1,0 +1,47 @@
+/* Home only. Native modal top layer is above the fixed header and menu. */
+.fp-photo-home:not(.fp-project-wall) .fp-home-photo-open {
+  display:block; position:relative; width:100%; padding:0; margin:0;
+  border:0; border-radius:0; background:none; cursor:zoom-in;
+  color:inherit; text-align:inherit;
+}
+.fp-home-photo-open:focus-visible { outline:2px solid #111; outline-offset:3px; }
+.fp-home-photo-open:focus-visible + figcaption { opacity:1; }
+@media (hover:hover) { .fp-home-photo-open:hover + figcaption { opacity:1; } }
+html:has(.fp-home-lightbox[open]), html:has(.fp-home-lightbox[open]) body {
+  overflow:hidden !important; overscroll-behavior:none;
+}
+.fp-home-lightbox {
+  position:fixed; inset:0; width:100%; height:100%; height:100dvh;
+  max-width:none; max-height:none; margin:0; padding:0;
+  border:0; border-radius:0; background:transparent; color:#fff;
+  box-shadow:none; overflow:hidden; overscroll-behavior:none;
+  --lightbox-space:clamp(12px, 2.5vh, 28px);
+}
+.fp-home-lightbox:not([open]) { display:none; }
+.fp-home-lightbox[open] { display:flex; align-items:center; justify-content:center; }
+.fp-home-lightbox::backdrop { background:rgba(0,0,0,.80); }
+.fp-home-lightbox-frame { position:relative; flex:none; width:fit-content; max-width:100%; }
+.fp-home-lightbox-frame > img {
+  display:block; width:auto; height:auto;
+  max-width:calc(100vw - 2 * var(--lightbox-space));
+  max-height:calc(100vh - 2 * var(--lightbox-space));
+  max-height:calc(100dvh - 2 * var(--lightbox-space));
+  aspect-ratio:auto; object-fit:contain; border-radius:0;
+  filter:none; transform:none; scale:1; background:transparent;
+}
+.fp-home-lightbox-close {
+  position:absolute; z-index:1; top:0; right:0; display:grid; place-items:center;
+  width:44px; height:44px; border:0; border-radius:0; padding:0;
+  background:rgba(0,0,0,.55); color:#fff; cursor:pointer;
+  transition:background .18s ease;
+}
+.fp-home-lightbox-close:hover { background:#111; }
+.fp-home-lightbox-close:focus-visible { outline:2px solid #fff; outline-offset:-4px; }
+@media (prefers-reduced-motion:no-preference) {
+  .fp-home-lightbox[open] .fp-home-lightbox-frame { animation:fp-home-photo-enter .24s cubic-bezier(.2,.7,.3,1) both; }
+  .fp-home-lightbox[open]::backdrop { animation:fp-home-backdrop-enter .24s ease-out both; }
+}
+@keyframes fp-home-photo-enter { from { opacity:0; transform:scale(.985); } to { opacity:1; transform:scale(1); } }
+@keyframes fp-home-backdrop-enter { from { opacity:0; } to { opacity:1; } }
+@media (max-width:650px) { .fp-home-lightbox { --lightbox-space:10px; } }
+@media (prefers-reduced-motion:reduce) { .fp-home-lightbox-close { transition:none; } }
