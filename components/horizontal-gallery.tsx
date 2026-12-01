@@ -27,6 +27,7 @@ export function HorizontalGallery({ photos, title, storageUrl = '' }: Props) {
     const content = track.current;
     if (!wrapper || !content) return;
     const preference = matchMedia('(prefers-reduced-motion: reduce)');
+    const touch = matchMedia('(hover: none) and (pointer: coarse)');
     let tick: ((seconds: number) => void) | undefined;
     let fallback = false;
     let intro: gsap.core.Tween | undefined;
@@ -52,8 +53,8 @@ export function HorizontalGallery({ photos, title, storageUrl = '' }: Props) {
     const configure = () => {
       clean();
       wrapper.dataset.detailScroll = 'native';
-      wrapper.dataset.detailScrollReason = preference.matches ? 'reduced-motion' : 'initializing';
-      if (!preference.matches) {
+      wrapper.dataset.detailScrollReason = preference.matches ? 'reduced-motion' : touch.matches ? 'native-touch' : 'initializing';
+      if (!preference.matches && !touch.matches) {
         try {
           const lenis = new Lenis({ wrapper, content, eventsTarget: wrapper,
             orientation: 'horizontal', gestureOrientation: 'both',
@@ -85,9 +86,11 @@ export function HorizontalGallery({ photos, title, storageUrl = '' }: Props) {
     configure();
     document.addEventListener('fotolp:menu-change', onMenuChange);
     preference.addEventListener('change', configure);
+    touch.addEventListener('change', configure);
     return () => {
       document.removeEventListener('fotolp:menu-change', onMenuChange);
       preference.removeEventListener('change', configure);
+      touch.removeEventListener('change', configure);
       clean();
       delete wrapper.dataset.detailScroll;
       delete wrapper.dataset.detailScrollReason;

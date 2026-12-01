@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type MouseEvent } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
@@ -18,23 +18,12 @@ export function PortfolioIntro({ settings, image, storageUrl = '' }: { settings:
   useEffect(() => {
     const section = root.current;
     if (!section) return;
-    const update = () => {
-      const bottom = section.getBoundingClientRect().bottom;
-      section.dataset.header = bottom > 80 ? 'hidden' : 'visible';
-    };
-    update();
-    let frame = 0;
-    const schedule = () => {
-      if (frame) return;
-      frame = requestAnimationFrame(() => { frame = 0; update(); });
-    };
-    window.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', schedule);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener('scroll', schedule);
-      window.removeEventListener('resize', schedule);
-    };
+    const observer = new IntersectionObserver(([entry]) => {
+      const next = entry.boundingClientRect.bottom > 80 ? 'hidden' : 'visible';
+      if (section.dataset.header !== next) section.dataset.header = next;
+    }, { rootMargin: '-80px 0px 0px 0px', threshold: 0 });
+    observer.observe(section);
+    return () => observer.disconnect();
   }, []);
 
   useGSAP(() => {
@@ -45,10 +34,12 @@ export function PortfolioIntro({ settings, image, storageUrl = '' }: { settings:
       // Separate animation layers so the entrance and scroll timeline never
       // compete for the same transform or opacity property.
       const entrance = gsap.timeline({ defaults: { ease: 'power3.out' } });
-      if (image) entrance.fromTo('.fp-intro-image', { scale: 1.09 }, { scale: 1, duration: 1.35 }, 0);
+      if (image && !window.matchMedia('(hover: none) and (pointer: coarse)').matches) entrance.fromTo('.fp-intro-image', { scale: 1.09 }, { scale: 1, duration: 1.35 }, 0);
       entrance.fromTo('.fp-intro-wordmark', { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: .85 }, .1);
       entrance.fromTo('.fp-intro-hint', { y: 8, opacity: 0 }, { y: 0, opacity: 1, duration: .55 }, .4);
 
+    });
+    media.add('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)', () => {
       const transition = gsap.timeline({
         defaults: { ease: 'none' },
         scrollTrigger: { trigger: section, start: 'top top', end: 'bottom top', scrub: true, invalidateOnRefresh: true },
@@ -60,6 +51,14 @@ export function PortfolioIntro({ settings, image, storageUrl = '' }: { settings:
     return () => media.revert();
   }, { scope: root });
 
+  function enterArchive(event: MouseEvent<HTMLAnchorElement>) {
+    if (!window.matchMedia('(hover: none) and (pointer: coarse)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const target = document.getElementById('photo-wall');
+    if (!target) return;
+    event.preventDefault();
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
   return (
     <section ref={root} className="fp-intro" data-header="hidden" aria-label="Portfolio introduction">
       {image && <div className="fp-intro-plane" aria-hidden="true">
@@ -68,7 +67,7 @@ export function PortfolioIntro({ settings, image, storageUrl = '' }: { settings:
       <div className="fp-intro-shade" aria-hidden="true" />
       <div className="fp-intro-center">
         <h1 className="fp-intro-heading">
-          <a href="#photo-wall" className="fp-intro-wordmark" aria-label={`${title} — enter photo archive`}
+          <a href="#photo-wall" onClick={enterArchive} className="fp-intro-wordmark" aria-label={`${title} — enter photo archive`}
             style={title.length > 16 ? { fontSize: `clamp(18px, ${Math.min(7.4, 138 / title.length)}vw, 128px)` } : undefined}>
             {title}
           </a>

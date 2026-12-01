@@ -11,128 +11,113 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 export function SmoothScroll({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const instance = useRef<Lenis | null>(null);
-
   useEffect(() => {
     const root = document.documentElement;
-    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let disposeEngine: (() => void) | undefined;
-    let refreshFrame = 0;
-
-    const scheduleRefresh = () => {
-      cancelAnimationFrame(refreshFrame);
-      refreshFrame = requestAnimationFrame(() => {
-        instance.current?.resize();
-        ScrollTrigger.refresh();
-      });
-    };
-
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const touch = window.matchMedia('(hover: none) and (pointer: coarse)');
+    const excluded = pathname === '/admin' || pathname.startsWith('/admin/') || /^\/work\/[^/]+/.test(pathname);
+    let dispose: (() => void) | undefined;
+    ScrollTrigger.config({ ignoreMobileResize: true });
     const configure = () => {
-      disposeEngine?.();
-      disposeEngine = undefined;
+      dispose?.();
+      dispose = undefined;
       root.dataset.scrollEngine = 'native';
-      root.dataset.scrollReason = preference.matches ? 'reduced-motion' : 'initializing';
+      root.dataset.scrollReason = reduced.matches ? 'reduced-motion' : touch.matches ? 'native-touch' : excluded ? 'route-native' : 'initializing';
       root.dataset.scrollMode = 'idle';
       root.dataset.scrollRaf = 'off';
       root.dataset.scrollTouch = 'native';
-      if (preference.matches) return;
-
-      let lenis: Lenis | undefined;
+      // No virtual-scroll listeners, ticker or body observer on touch-only devices.
+      // The detail route owns its separate horizontal engine.
+      if (reduced.matches || touch.matches || excluded) return;
+      let engine: Lenis | undefined;
+      let observer: ResizeObserver | undefined;
       let progress: gsap.Context | undefined;
       let tick: ((seconds: number) => void) | undefined;
+      let refreshTimer = 0;
+      let locked = false;
+      let lastScroll = 0;
+      let bodyWidth = 0, bodyHeight = 0;
+      const refreshWhenIdle = () => {
+        window.clearTimeout(refreshTimer);
+        refreshTimer = window.setTimeout(() => {
+          if (locked) return;
+          if (performance.now() - lastScroll < 180) { refreshWhenIdle(); return; }
+          engine?.resize();
+          ScrollTrigger.refresh();
+        }, 220);
+      };
       const update = () => {
+        lastScroll = performance.now();
         ScrollTrigger.update();
-        root.dataset.scrollMode = String(lenis?.isScrolling || 'idle');
+        const mode = String(engine?.isScrolling || 'idle');
+        if (root.dataset.scrollMode !== mode) root.dataset.scrollMode = mode;
       };
-      // FotoLP fullscreen menu lock
-      let menuLocked = false;
-      const syncMenuLock = () => {
-        if (!lenis) return;
-        const shouldLock = Boolean(document.querySelector('.mh-full-menu[open], .fp-home-lightbox[open]'));
-        if (shouldLock === menuLocked) return;
-        menuLocked = shouldLock;
-        if (shouldLock) lenis.stop();
-        else { lenis.start(); lenis.resize(); }
+      const syncLock = () => {
+        const next = Boolean(document.querySelector('.mh-full-menu[open], .fp-home-lightbox[open], .mh-detail-lightbox[open]'));
+        if (next === locked) return;
+        locked = next;
+        if (locked) { window.clearTimeout(refreshTimer); engine?.stop(); }
+        else { engine?.start(); refreshWhenIdle(); }
       };
-      const dispose = () => {
-        document.removeEventListener('fotolp:menu-change', syncMenuLock);
-        document.removeEventListener('fotolp:photo-modal', syncMenuLock);
+      const clean = () => {
+        window.clearTimeout(refreshTimer);
+        observer?.disconnect();
+        window.removeEventListener('load', refreshWhenIdle);
+        document.removeEventListener('fotolp:menu-change', syncLock);
+        document.removeEventListener('fotolp:photo-modal', syncLock);
         if (tick) gsap.ticker.remove(tick);
         progress?.revert();
-        lenis?.off('scroll', update);
-        lenis?.destroy();
-        instance.current = null;
-        gsap.ticker.lagSmoothing(500, 33);
+        engine?.off('scroll', update);
+        engine?.destroy();
       };
       try {
-        // Lenis warns that syncTouch may be unstable on iOS versions below 16.
-        lenis = new Lenis({
-          autoRaf: false,
-          smoothWheel: true,
-          syncTouch: false,
-          syncTouchLerp: 0.085,
-          lerp: 0.075,
-          wheelMultiplier: 1,
-          touchMultiplier: 1,
-          anchors: true,
-          stopInertiaOnNavigate: true,
-          prevent: (node) => Boolean(node.closest('[data-lenis-prevent], textarea, select')),
-        });
-        instance.current = lenis;
-        const engine = lenis;
-        engine.on('scroll', update);
-        document.addEventListener('fotolp:menu-change', syncMenuLock);
-        document.addEventListener('fotolp:photo-modal', syncMenuLock);
-        syncMenuLock();
-        tick = (seconds) => {
-          engine.raf(seconds * 1000);
-          if (root.dataset.scrollRaf !== 'running') root.dataset.scrollRaf = 'running';
-        };
-        gsap.ticker.lagSmoothing(0);
+        engine = new Lenis({ autoRaf: false, smoothWheel: true, syncTouch: false,
+          lerp: 0.075, wheelMultiplier: 1, anchors: true, stopInertiaOnNavigate: true,
+          prevent: node => Boolean(node.closest('[data-lenis-prevent], textarea, select, .mh-horizontal-rail')) });
+        const lenis = engine;
+        lenis.on('scroll', update);
+        tick = seconds => lenis.raf(seconds * 1000);
         gsap.ticker.add(tick);
+        document.addEventListener('fotolp:menu-change', syncLock);
+        document.addEventListener('fotolp:photo-modal', syncLock);
+        syncLock();
         progress = gsap.context(() => {
           const bar = document.querySelector('[data-scroll-progress]');
-          if (bar) gsap.fromTo(bar, { scaleX: 0 }, {
-            scaleX: 1, ease: 'none',
-            scrollTrigger: { start: 0, end: 'max', scrub: true, invalidateOnRefresh: true },
-          });
+          if (bar) gsap.fromTo(bar, { scaleX: 0 }, { scaleX: 1, ease: 'none',
+            scrollTrigger: { start: 0, end: 'max', scrub: true, invalidateOnRefresh: true } });
         });
-        disposeEngine = dispose;
+        if (typeof ResizeObserver !== 'undefined') {
+          observer = new ResizeObserver(entries => {
+            const rect = entries[0]?.contentRect;
+            if (!rect) return;
+            if (Math.abs(rect.width - bodyWidth) < 1 && Math.abs(rect.height - bodyHeight) < 1) return;
+            bodyWidth = rect.width; bodyHeight = rect.height;
+            refreshWhenIdle();
+          });
+          observer.observe(document.body);
+        }
+        window.addEventListener('load', refreshWhenIdle, { passive: true });
+        dispose = clean;
         root.dataset.scrollEngine = 'lenis';
         root.dataset.scrollReason = 'ready';
-        root.dataset.scrollTouch = 'native';
-        scheduleRefresh();
+        root.dataset.scrollRaf = 'running';
+        refreshWhenIdle();
       } catch (error) {
-        dispose();
+        clean();
         root.dataset.scrollReason = 'init-error';
-        root.dataset.scrollRaf = 'off';
         console.error('[FotoLP] Lenis initialization failed:', error);
       }
     };
-
     configure();
-    preference.addEventListener('change', configure);
-    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(scheduleRefresh) : undefined;
-    observer?.observe(document.body);
-    window.addEventListener('load', scheduleRefresh);
+    reduced.addEventListener('change', configure);
+    touch.addEventListener('change', configure);
     return () => {
-      preference.removeEventListener('change', configure);
-      observer?.disconnect();
-      window.removeEventListener('load', scheduleRefresh);
-      cancelAnimationFrame(refreshFrame);
-      disposeEngine?.();
+      reduced.removeEventListener('change', configure);
+      touch.removeEventListener('change', configure);
+      dispose?.();
       for (const key of ['scrollEngine', 'scrollReason', 'scrollMode', 'scrollRaf', 'scrollTouch']) delete root.dataset[key];
     };
-  }, []);
-
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      instance.current?.resize();
-      ScrollTrigger.refresh();
-    });
-    return () => cancelAnimationFrame(frame);
   }, [pathname]);
-
   return <>{children}</>;
 }
 
@@ -140,7 +125,7 @@ export function MotionScope({ children, revision = '' }: { children: ReactNode; 
   const root = useRef<HTMLDivElement>(null);
   useGSAP(() => {
     const media = gsap.matchMedia();
-    media.add('(prefers-reduced-motion: no-preference)', () => {
+    media.add('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)', () => {
       const element = root.current;
       if (!element) return;
       const nodes = Array.from(element.querySelectorAll<HTMLElement>('[data-reveal]'))
@@ -163,7 +148,7 @@ export function MotionScope({ children, revision = '' }: { children: ReactNode; 
         }
       });
     });
-    const frame = requestAnimationFrame(() => ScrollTrigger.refresh());
+    const frame = window.matchMedia('(hover: hover) and (pointer: fine)').matches ? requestAnimationFrame(() => ScrollTrigger.refresh()) : 0;
     return () => { cancelAnimationFrame(frame); media.revert(); };
   }, { scope: root, dependencies: [revision], revertOnUpdate: true });
   return <div ref={root} data-motion-scope>{children}</div>;

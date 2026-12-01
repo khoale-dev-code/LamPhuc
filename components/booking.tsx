@@ -1,7 +1,6 @@
 'use client';
 import { useState, type FormEvent } from 'react';
 import { profile } from '@/lib/projects';
-import { Arrow } from './chrome';
 export function Booking({ enabled }: {
   enabled: boolean;
 }) {
@@ -36,7 +35,7 @@ export function Booking({ enabled }: {
         <h2>Let’s make<br />something<span className="outline">.</span>
         </h2>
         <p className="booking-copy">Have an idea, a campaign or a story in mind? Tell me about your project.</p>
-        <a className="text-link" href={profile.instagram} target="_blank" rel="noreferrer">DM on Instagram <Arrow diagonal />
+        <a className="text-link" href={profile.instagram} target="_blank" rel="noreferrer">DM on Instagram
         </a>
       </div>
       <div>{enabled ? <form className="booking-form" onSubmit={submit}>
@@ -60,13 +59,13 @@ export function Booking({ enabled }: {
           </label>
         </div>
         <p className="form-note">Your details are used to respond to your inquiry.</p>
-        <button className="button button-light" disabled={status === 'sending'}>{status === 'sending' ? 'Sending…' : 'Send inquiry'} <Arrow diagonal />
+        <button className="button button-light" disabled={status === 'sending'}>{status === 'sending' ? 'Sending…' : 'Send inquiry'}
         </button>
         <p role="status" aria-live="polite">{message}</p>
       </form> : <div className="booking-offline">
         <p className="micro">Direct contact</p>
         <p>Share your shoot concept, preferred date and location directly via Instagram.</p>
-        <a className="button button-light" href={profile.instagram} target="_blank" rel="noreferrer">Start a conversation <Arrow diagonal />
+        <a className="button button-light" href={profile.instagram} target="_blank" rel="noreferrer">Start a conversation
         </a>
         <p className="form-note">Online inquiry form is not connected yet.</p>
       </div>}</div>
