@@ -1,0 +1,10 @@
+/* Minimal route feedback, independent of the existing GSAP and Lenis engines. */
+.fp-route-loading { display:grid; place-items:center; box-sizing:border-box; }
+.fp-route-index { min-height:100svh; padding:80px 16px 20px; background:#fff; color:#111; }
+.fp-route-detail { background:#000; color:#fff; }
+.fp-route-status { display:grid; justify-items:center; gap:12px; font:12px/1.4 Arial,Helvetica,sans-serif; }
+.fp-route-status i { display:block; width:56px; height:1px; background:currentColor; transform-origin:center; animation:fp-route-pulse .8s ease-in-out infinite alternate; }
+@keyframes fp-route-pulse { from { opacity:.25; transform:scaleX(.35); } to { opacity:1; transform:scaleX(1); } }
+@media(prefers-reduced-motion:reduce) { .fp-route-status i { animation:none; } }
+/* Instant touch feedback without a layout-changing animation. */
+@media(pointer:coarse) { .fp-project-wall .fp-wall-item > a { -webkit-tap-highlight-color:transparent; touch-action:manipulation; } .fp-project-wall .fp-wall-item > a:active img { opacity:.84; } }

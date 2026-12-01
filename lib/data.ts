@@ -38,6 +38,49 @@ export const getPortfolio = cache(async (): Promise<Portfolio> => {
   }
 });
 
+// Index pages only need cover images and short labels, not every gallery.
+type IndexProject = Pick<Project, 'slug' | 'title' | 'category' | 'cover' | 'sort_order'>;
+type ProjectIndex = { projects: IndexProject[]; demo: boolean; unavailable: boolean };
+export const getProjectIndex = cache(async (): Promise<ProjectIndex> => {
+  try {
+    const client = publicClient();
+    if (!client) return fallback();
+    const { data, error } = await client.from('projects')
+      .select('slug,title,category,cover,sort_order')
+      .eq('published', true).order('sort_order').order('slug');
+    if (error) throw error;
+    const projects = ((data ?? []) as (Omit<IndexProject,'category'> & {category:string|null})[])
+      .map(project => ({...project, category:project.category??''}));
+    return projects.length ? { projects, demo:false, unavailable:false } : fallback();
+  } catch (error) {
+    console.error('Portfolio index query failed', error);
+    return fallback(true);
+  }
+});
+
+// A detail request fetches only the selected published project. The full demo
+// archive is returned only when the existing demo fallback is active.
+export const getProjectSelection = cache(async (slug:string): Promise<Portfolio> => {
+  try {
+    const client = publicClient();
+    if (!client) return fallback();
+    const { data, error } = await client.from('projects')
+      .select('slug,title,category,cover,description,images,sort_order')
+      .eq('published', true).eq('slug',slug).maybeSingle();
+    if (error) throw error;
+    if (data) {
+      const project = data as Omit<Project,'category'> & {category:string|null};
+      return {projects:[{...project,category:project.category??''}],demo:false,unavailable:false};
+    }
+    const index = await getProjectIndex();
+    // Never show local demo entries in place of a missing live project.
+    return index.demo ? fallback(index.unavailable) : {projects:[],demo:false,unavailable:index.unavailable};
+  } catch (error) {
+    console.error('Project detail query failed', error);
+    return fallback(true);
+  }
+});
+
 function includeDemoCategories(categories: PortfolioCategory[]): PortfolioCategory[] {
   const result = [...categories];
   for (const item of defaultCategories) {
@@ -59,7 +102,7 @@ export const getCategories = cache(async (): Promise<PortfolioCategory[]> => {
       .select('slug,name,sort_order').order('sort_order').order('name');
     if (error) throw error;
     const categories = (data ?? []) as PortfolioCategory[];
-    const { demo } = await getPortfolio();
+    const { demo } = await getProjectIndex();
     return demo ? includeDemoCategories(categories) : categories;
   } catch (error) {
     console.error('Category query failed', error);

@@ -4,11 +4,12 @@ import { useEffect, useRef, useState } from 'react';
 import type { Photo as PhotoData } from '@/lib/projects';
 import Lenis from 'lenis';
 import gsap from 'gsap';
+import { RailPhoto } from './rail-photo';
 
 export type GalleryImage = PhotoData & { caption: string };
-type Props = { photos: GalleryImage[]; title: string; next?: { href: string; title: string } };
+type Props = { storageUrl?: string; photos: GalleryImage[]; title: string; next?: { href: string; title: string } };
 
-export function HorizontalGallery({ photos, title }: Props) {
+export function HorizontalGallery({ photos, title, storageUrl = '' }: Props) {
   const rail = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -139,8 +140,7 @@ export function HorizontalGallery({ photos, title }: Props) {
           <button type="button" className="mh-horizontal-open" aria-haspopup="dialog"
             aria-label={`Enlarge photograph ${i + 1}: ${photo.alt || photo.caption}`}
             onClick={event => { settleScroll(); opener.current = event.currentTarget; setIndex(i); }}>
-            <img src={photo.src} alt={photo.alt || photo.caption} draggable={false}
-              loading={i < 3 ? 'eager' : 'lazy'} fetchPriority={i === 0 ? 'high' : 'auto'} decoding="async" />
+            <RailPhoto src={photo.src} alt={photo.alt || photo.caption} storageUrl={storageUrl} index={i} />
           </button>
         </figure>)}
         {!photos.length && <p className="mh-horizontal-empty">No photographs available.</p>}

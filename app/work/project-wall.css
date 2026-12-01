@@ -30,3 +30,11 @@
 }
 @media(prefers-reduced-motion:reduce) { .fp-project-card-caption > span:last-child { transition: none; } }
 .fp3-work-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:8px 0 18px;}.fp3-work-heading h1{font-size:clamp(32px,4vw,58px);line-height:1;letter-spacing:-.07em;font-weight:800;}.fp3-work-heading>span{font-size:12px;color:#666;}.fp3-filters{display:flex;flex-wrap:wrap;gap:4px clamp(15px,2vw,30px);border-bottom:1px solid #dedede;margin:0 0 24px;}.fp3-filters a{font-size:14px;line-height:1.2;padding:11px 0 13px;border-bottom:1px solid transparent;color:#666;}.fp3-filters a[aria-current=page],.fp3-filters a:hover{border-color:#111;color:#111;}.fp3-filters a[aria-current=page]{font-weight:700;}.fp-project-card-caption small{display:block;color:#666;font-size:11px;font-weight:400;margin-top:4px;}.fp3-projects .fp-project-card-caption>span:first-child{min-width:0;}
+
+/* FotoLP: project caption without decorative arrow */
+.fp-project-wall .fp-project-card-caption { display: block; }
+.fp-project-wall .fp-project-card-caption > span:only-child { display: block; }
+.fp-project-wall .fp-wall-item a:hover .fp-project-card-caption > span:only-child,
+.fp-project-wall .fp-wall-item a:focus-visible .fp-project-card-caption > span:only-child {
+  transform: none;
+}

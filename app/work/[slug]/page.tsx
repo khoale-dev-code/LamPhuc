@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getPortfolio } from '@/lib/data';
+import { getProjectSelection } from '@/lib/data';
 import type { Project, Photo } from '@/lib/projects';
 import { HorizontalGallery, type GalleryImage } from '@/components/horizontal-gallery';
 
@@ -16,14 +16,14 @@ function projectPhotos(project: Project): Photo[] {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const { projects } = await getPortfolio();
+  const { projects } = await getProjectSelection(slug);
   const project = projects.find(item => item.slug === slug);
   return project ? { title: project.title, description: project.description || undefined } : { title: 'Project not found' };
 }
 
 export default async function ProjectPage({ params }: Props) {
   const { slug } = await params;
-  const { projects, demo } = await getPortfolio();
+  const { projects, demo } = await getProjectSelection(slug);
   const position = projects.findIndex(item => item.slug === slug);
   if (position === -1) notFound();
   const project = projects[position];
@@ -40,7 +40,7 @@ export default async function ProjectPage({ params }: Props) {
   return (
     <main id="main" className="mh-horizontal-detail" data-lenis-prevent="">
       <h1 className="sr-only">{sampleArchive ? 'Sample archive' : project.title}</h1>
-      <HorizontalGallery key={slug} photos={photos} title={sampleArchive ? 'Sample archive' : project.title}
+      <HorizontalGallery key={slug} storageUrl={process.env.SUPABASE_URL || ''} photos={photos} title={sampleArchive ? 'Sample archive' : project.title}
         next={next ? { href: `/work/${encodeURIComponent(next.slug)}`, title: next.title } : undefined} />
     </main>
   );
