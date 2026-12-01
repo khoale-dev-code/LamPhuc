@@ -15,7 +15,7 @@ export default async function Home() {
   const cover = projects.find(p => p.slug === 'sample-playback') ?? projects[0];
   const photos = buildPhotoWall(projects);
   return <main id="main">
-    <PortfolioIntro settings={settings} image={image || cover?.cover} />
+    <PortfolioIntro settings={settings} image={image || cover?.cover} storageUrl={process.env.SUPABASE_URL || ""} />
     <noscript><style>{"body:has(.fp-intro) .fp3-header{opacity:1!important;visibility:visible!important;transform:none!important;pointer-events:auto!important}"}</style></noscript>
     <section id="photo-wall" className="fp-photo-home" aria-label="Photographic archive" tabIndex={-1}>
     <h2 className="sr-only">Photographic archive</h2>

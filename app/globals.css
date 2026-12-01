@@ -411,3 +411,21 @@ body:has(.mh-horizontal-detail) .mh-header > .mh-header-row .mh-menu-toggle { ba
   .mh-horizontal-detail { --detail-top: 58px; }
 }
 /* FotoLP horizontal project detail: end */
+
+/* FotoLP contact portrait: start */
+.mh-contact-editorial .mh-contact-stamp:has(.mh-contact-portrait) {
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  aspect-ratio: 1;
+  border-radius: 0;
+}
+.mh-contact-editorial .mh-contact-stamp .mh-contact-portrait {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 35%;
+  border-radius: 0;
+}
+/* FotoLP contact portrait: end */

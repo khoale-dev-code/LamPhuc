@@ -185,7 +185,7 @@ function AdminWorkspace({client,url,publishableKey}:{client:AdminClient;url:stri
   function changeTab(next:Tab){if(next===tab)return;if(homeDirty&&!confirm('Bỏ thay đổi thiết lập chưa lưu?'))return;if(editorOpen&&!confirm('Bỏ thay đổi chưa lưu và đổi trang quản trị?'))return;setTab(next);setEditorOpen(false);setDeleteTarget(null);setNotice('');setError('');}
   const status=<div className="studio-feedback" aria-live="polite">{error&&<p role="alert" className="cms-error">{error}</p>}{notice&&<p className="cms-notice">✓ {notice}</p>}{progress?<p className="cms-notice">{progress}</p>:busy&&<p className="cms-notice">Đang xử lý…</p>}</div>;
   if(!ready)return <section className="cms-login"><p>Đang kiểm tra đăng nhập…</p></section>;
-  if(!session)return <section className="cms-login"><p className="cms-kicker">FUCCCNGUYN / PRIVATE STUDIO</p><h1>Studio.</h1><p>Không gian quản lý portfolio của bạn.</p><form onSubmit={login}><label>Email<input type="email" required autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} /></label><label>Mật khẩu<input type="password" required autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} /></label><button className="cms-primary" disabled={busy}>Đăng nhập ↗</button></form>{status}<Link href="/work">← Về portfolio</Link></section>;
+  if(!session)return <StudioLogin email={email} password={password} busy={busy} status={status} onEmail={setEmail} onPassword={setPassword} onSubmit={login}/>;
   if(!allowed)return <section className="cms-login"><h1>Studio.</h1>{busy?<p>Đang xác minh quyền…</p>:status}<button type="button" onClick={logout} disabled={busy}>Đăng xuất</button></section>;
   const tabs: {id:Tab;label:string;icon:string}[]=[{id:'projects',label:'Dự án',icon:'▦'},{id:'media',label:'Thư viện ảnh',icon:'▧'},{id:'categories',label:'Danh mục',icon:'≡'},{id:'appearance',label:'Giao diện',icon:'⌂'},{id:'contact',label:'Liên hệ',icon:'✉'},{id:'settings',label:'Cài đặt',icon:'⚙'}];
   const title=tab==='home'?'Intro':tabs.find(t=>t.id===tab)?.label??'Studio';
@@ -209,3 +209,36 @@ function AdminWorkspace({client,url,publishableKey}:{client:AdminClient;url:stri
     {deleteTarget&&<section className="studio-card studio-editor studio-delete"><h2>Xóa “{deleteTarget.name}”?</h2><p>{projects.filter(p=>p.category===deleteTarget.name).length} dự án trong danh mục này. Không xóa ảnh hay dự án.</p>{projects.some(p=>p.category===deleteTarget.name)&&<label>Chuyển toàn bộ dự án sang<select value={transfer} onChange={e=>setTransfer(e.target.value)}><option value="">Không phân loại</option>{cats.filter(c=>c.slug!==deleteTarget.slug).map(c=><option value={c.slug} key={c.slug}>{c.name}</option>)}</select></label>}<div className="studio-save"><button className="studio-danger" type="button" disabled={busy} onClick={deleteCategory}>Xác nhận xóa</button><button type="button" disabled={busy} onClick={()=>setDeleteTarget(null)}>Hủy</button></div></section>}</>:tab==='media'?<StudioMedia client={client} url={url} onEdit={openMediaProject}/>:tab==='appearance'?<><StudioSitePanel key="appearance" client={client} mode="appearance" onBusy={setBusy} onDirty={setHomeDirty}/><section className="studio-card studio-legacy"><p>Intro xuất hiện đầu trang chủ. Thay đổi ảnh nền và tên hiển thị tại đây.</p><button disabled={busy} type="button" onClick={()=>changeTab('home')}>Chỉnh sửa Intro</button></section></>:tab==='contact'?<StudioSitePanel key="contact" client={client} mode="contact" onBusy={setBusy} onDirty={setHomeDirty}/>:tab==='home'?<><button type="button" disabled={busy} onClick={()=>changeTab('appearance')}>← Giao diện</button><HomeSettingsPanel client={client} fallbackImage={projects.find(p=>p.published)?.cover??demoProjects[0]?.cover??''} onBusy={setBusy} onDirty={setHomeDirty}/></>:<section className="studio-card studio-setting"><h2>Tài khoản</h2><p>{session.user.email}</p><form onSubmit={changePassword}><label>Mật khẩu mới<input type="password" autoComplete="new-password" minLength={12} required value={newPassword} onChange={e=>setNewPassword(e.target.value)}/></label><button className="cms-primary" disabled={busy}>Đổi mật khẩu</button></form></section>}
     <footer className="studio-foot">FUCCCNGUYN / Creative Studio</footer></section></div>;
 }
+
+// FotoLP Studio login: start
+function StudioLogin({email,password,busy,status,onEmail,onPassword,onSubmit}:{
+  email:string; password:string; busy:boolean; status:import('react').ReactNode;
+  onEmail:(value:string)=>void; onPassword:(value:string)=>void;
+  onSubmit:(event:FormEvent)=>void;
+}) {
+  const [visible,setVisible]=useState(false);
+  return <section className="fl-login" lang="vi" translate="no">
+    <div className="fl-login-art" aria-hidden="true">
+      <div className="fl-login-art-caption"><span>FUCCCNGUYN</span><p>Every frame<br/>has a story.</p><small>SAIGON, VIETNAM</small></div>
+    </div>
+    <div className="fl-login-panel">
+      <header className="fl-login-header"><Link className="fl-login-brand" href="/">FUCCCNGUYN<span>.</span></Link><Link className="fl-login-back" href="/">Xem portfolio <span aria-hidden="true">↗</span></Link></header>
+      <div className="fl-login-content">
+        <div className="fl-login-eyebrow"><span aria-hidden="true"/> PRIVATE ACCESS</div>
+        <h1>Đăng nhập.</h1>
+        <p className="fl-login-intro">Quản lý dự án, hình ảnh và portfolio của bạn.</p>
+        <form className="fl-login-form" onSubmit={onSubmit} aria-busy={busy}>
+          <label htmlFor="fl-login-email">Email<input id="fl-login-email" name="email" type="email" required autoComplete="username" autoCapitalize="none" spellCheck={false} placeholder="you@example.com" value={email} onChange={e=>onEmail(e.target.value)}/></label>
+          <label htmlFor="fl-login-password">Mật khẩu</label>
+          <div className="fl-login-password"><input id="fl-login-password" name="password" type={visible?'text':'password'} required autoComplete="current-password" autoCapitalize="none" spellCheck={false} placeholder="Nhập mật khẩu" value={password} onChange={e=>onPassword(e.target.value)}/><button type="button" className="fl-login-eye" aria-label={visible?'Ẩn mật khẩu':'Hiện mật khẩu'} aria-pressed={visible} onClick={()=>setVisible(v=>!v)}>{visible?'Ẩn':'Hiện'}</button></div>
+          <button type="submit" className="fl-login-submit" disabled={busy}>{busy?'Đang đăng nhập…':'Đăng nhập'}{busy?<span className="fl-login-spinner" aria-hidden="true"/>:<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>}</button>
+          {status}
+        </form>
+        <p className="fl-login-private"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg> Chỉ dành cho tài khoản được cấp quyền.</p>
+      </div>
+      <footer className="fl-login-footer"><span>© Lâm Phúc</span><span>Portfolio management</span></footer>
+    </div>
+  </section>;
+}
+// FotoLP Studio login: end
+

@@ -273,3 +273,60 @@
   .studio-ios .studio-category-row .studio-row-text{grid-column:1/-1;}
 }
 /* FotoLP iPhone Admin V2: end */
+
+/* FotoLP Studio login: start */
+.cms .fl-login{min-height:100vh;min-height:100svh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:#fff;color:#151515;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;overflow-wrap:normal;}
+.fl-login-art{position:relative;min-height:100%;background:#181818;isolation:isolate;overflow:hidden;}
+.fl-login-art::before{content:"";position:absolute;inset:0;background:url('/images/studio-portrait.webp') center 38%/cover no-repeat;filter:grayscale(100%);z-index:-2;}
+.fl-login-art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.04) 35%,rgba(0,0,0,.78) 100%);z-index:-1;}
+.fl-login-art-caption{position:absolute;inset:auto 7% 7%;color:#fff;}
+.fl-login-art-caption>span,.fl-login-art-caption small{font-size:10px;font-weight:600;letter-spacing:.18em;}
+.cms .fl-login-art-caption p{font-size:clamp(36px,4.5vw,76px);letter-spacing:-.065em;font-weight:650;line-height:1.02;margin:16px 0 20px;}
+.fl-login-panel{display:grid;grid-template-rows:auto 1fr auto;min-width:0;padding:clamp(24px,4vw,64px);gap:32px;}
+.fl-login-header,.fl-login-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.fl-login-brand{font-size:clamp(21px,2vw,30px);font-weight:900;letter-spacing:-.075em;line-height:1.1;text-decoration:none;color:#111;}
+.fl-login-brand span{color:#8d8d8d;}
+.fl-login-back{font-size:12px;color:#444;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;min-height:44px;text-decoration:none;}
+.fl-login-back:hover{text-decoration:underline;text-underline-offset:4px;}
+.fl-login-content{width:100%;max-width:390px;margin:auto;min-width:0;padding:24px 0;}
+.fl-login-eyebrow{font-size:10px;font-weight:650;letter-spacing:.17em;color:#5e5e5e;display:flex;align-items:center;gap:8px;margin-bottom:20px;}
+.fl-login-eyebrow>span{width:7px;height:7px;background:#191919;border-radius:50%;}
+.cms .fl-login h1{font-size:clamp(38px,4.4vw,64px);font-weight:750;line-height:1.04;letter-spacing:-.065em;margin:0 0 12px;}
+.cms .fl-login-intro{font-size:14px;color:#646464;line-height:1.6;margin:0 0 32px;}
+.cms .fl-login-form{display:grid;gap:16px;}
+.cms .fl-login-form label{font-size:13px;font-weight:600;gap:8px;}
+.cms .fl-login-form label[for="fl-login-password"]{margin-bottom:-8px;}
+.cms .fl-login-form input{min-height:52px;font-size:16px;padding:13px 14px;border:1px solid #d9d9d9;border-radius:8px;background:#fafafa;line-height:1.4;}
+.cms .fl-login-form input::placeholder{color:#929292;}
+.cms .fl-login-form input:focus{border-color:#222;background:#fff;outline:1px solid #222;outline-offset:0;}
+.fl-login-password{position:relative;min-width:0;}
+.cms .fl-login-password input{padding-right:80px;}
+.cms .fl-login-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);min-width:64px;min-height:44px;border:0;border-radius:6px;background:transparent;color:#555;font-size:13px;padding:6px 10px;}
+.cms .fl-login-submit{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:54px;border:1px solid #171717;background:#171717;color:#fff;border-radius:8px;font-size:15px;font-weight:650;padding:12px 18px;margin-top:8px;}
+.cms .fl-login-submit:hover:not(:disabled){background:#353535;border-color:#353535;}
+.cms .fl-login-submit:disabled{opacity:.7;cursor:wait;}
+.fl-login-spinner{width:16px;height:16px;border:1.5px solid #777;border-top-color:#fff;border-radius:50%;animation:fl-login-spin .8s linear infinite;}
+@keyframes fl-login-spin{to{transform:rotate(360deg);}}
+.cms .fl-login-form .cms-error,.cms .fl-login-form .cms-notice{margin:0!important;font-size:13px;overflow-wrap:anywhere;}
+.cms .fl-login-private{display:flex;align-items:center;gap:7px;color:#666;font-size:12px;line-height:1.5;margin-top:22px;}
+.fl-login-private svg{flex:none;}
+.fl-login-footer{font-size:11px;color:#777;border-top:1px solid #e8e8e8;padding-top:16px;}
+@media(max-width:760px){
+  .cms .fl-login{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;}
+  .fl-login-art{height:clamp(130px,22svh,208px);min-height:0;}
+  .fl-login-art::before{background-position:center 36%;}
+  .fl-login-art-caption{display:none;}
+  .fl-login-panel{padding:20px max(22px,env(safe-area-inset-right,0px)) max(18px,env(safe-area-inset-bottom,0px)) max(22px,env(safe-area-inset-left,0px));gap:12px;}
+  .fl-login-content{padding:18px 0 22px;max-width:440px;}
+  .fl-login-eyebrow{margin-bottom:12px;}
+  .cms .fl-login h1{font-size:40px;margin-bottom:8px;}
+  .cms .fl-login-intro{margin-bottom:22px;font-size:14px;}
+  .cms .fl-login-form{gap:13px;}
+  .cms .fl-login-private{margin-top:16px;}
+  .fl-login-footer{padding-top:12px;}
+}
+@media(max-width:350px){.fl-login-panel{padding-inline:16px;}.fl-login-brand{font-size:19px;}.fl-login-back{font-size:11px;}.fl-login-art{height:112px;}.cms .fl-login h1{font-size:35px;}}
+@media(max-height:550px) and (orientation:landscape){.fl-login-panel{gap:12px;}.fl-login-content{padding-block:10px;}}
+@media(prefers-reduced-motion:reduce){.fl-login-spinner{animation:none;}.cms .fl-login *{transition:none!important;}}
+/* FotoLP Studio login: end */
+

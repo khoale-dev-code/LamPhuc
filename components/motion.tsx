@@ -48,7 +48,7 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
       let menuLocked = false;
       const syncMenuLock = () => {
         if (!lenis) return;
-        const shouldLock = Boolean(document.querySelector('.mh-full-menu[open]'));
+        const shouldLock = Boolean(document.querySelector('.mh-full-menu[open], .fp-home-lightbox[open]'));
         if (shouldLock === menuLocked) return;
         menuLocked = shouldLock;
         if (shouldLock) lenis.stop();
@@ -56,6 +56,7 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
       };
       const dispose = () => {
         document.removeEventListener('fotolp:menu-change', syncMenuLock);
+        document.removeEventListener('fotolp:photo-modal', syncMenuLock);
         if (tick) gsap.ticker.remove(tick);
         progress?.revert();
         lenis?.off('scroll', update);
@@ -65,11 +66,10 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
       };
       try {
         // Lenis warns that syncTouch may be unstable on iOS versions below 16.
-        const legacyIOS = /(?:iPhone|iPad|iPod).*OS (?:[1-9]|1[0-5])[_ ]/.test(navigator.userAgent);
         lenis = new Lenis({
           autoRaf: false,
           smoothWheel: true,
-          syncTouch: !legacyIOS,
+          syncTouch: false,
           syncTouchLerp: 0.085,
           lerp: 0.075,
           wheelMultiplier: 1,
@@ -82,6 +82,7 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
         const engine = lenis;
         engine.on('scroll', update);
         document.addEventListener('fotolp:menu-change', syncMenuLock);
+        document.addEventListener('fotolp:photo-modal', syncMenuLock);
         syncMenuLock();
         tick = (seconds) => {
           engine.raf(seconds * 1000);
@@ -99,7 +100,7 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
         disposeEngine = dispose;
         root.dataset.scrollEngine = 'lenis';
         root.dataset.scrollReason = 'ready';
-        root.dataset.scrollTouch = legacyIOS ? 'native' : 'smooth';
+        root.dataset.scrollTouch = 'native';
         scheduleRefresh();
       } catch (error) {
         dispose();

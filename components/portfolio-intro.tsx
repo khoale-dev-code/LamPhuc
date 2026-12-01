@@ -4,11 +4,12 @@ import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
+import { PortfolioPhoto } from './portfolio-photo';
 import { homeImageStyle, type HomeSettings } from '@/lib/home-settings';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-export function PortfolioIntro({ settings, image }: { settings: HomeSettings; image?: string | null }) {
+export function PortfolioIntro({ settings, image, storageUrl = '' }: { settings: HomeSettings; image?: string | null; storageUrl?: string }) {
   const root = useRef<HTMLElement>(null);
   const title = settings.title.trim() || 'FUCCCNGUYN';
 
@@ -62,7 +63,7 @@ export function PortfolioIntro({ settings, image }: { settings: HomeSettings; im
   return (
     <section ref={root} className="fp-intro" data-header="hidden" aria-label="Portfolio introduction">
       {image && <div className="fp-intro-plane" aria-hidden="true">
-        <img className="fp-intro-image" src={image} alt="" style={homeImageStyle(settings)} fetchPriority="high" decoding="async" />
+        <PortfolioPhoto className="fp-intro-image" src={image} alt="" storageUrl={storageUrl} sizes="100vw" style={homeImageStyle(settings)} eager priority />
       </div>}
       <div className="fp-intro-shade" aria-hidden="true" />
       <div className="fp-intro-center">

@@ -1,10 +1,12 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Photo as PhotoData } from '@/lib/projects';
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import { RailPhoto } from './rail-photo';
+import { FastLightboxPhoto } from './fast-lightbox-photo';
+import { capturePreview } from './photo-source';
 
 export type GalleryImage = PhotoData & { caption: string };
 type Props = { storageUrl?: string; photos: GalleryImage[]; title: string; next?: { href: string; title: string } };
@@ -18,6 +20,7 @@ export function HorizontalGallery({ photos, title, storageUrl = '' }: Props) {
   const engine = useRef<Lenis | null>(null);
   const [index, setIndex] = useState<number | null>(null);
   const active = index === null ? undefined : photos[index];
+  const [preview,setPreview]=useState('');
 
   useEffect(() => {
     const wrapper = rail.current;
@@ -25,7 +28,6 @@ export function HorizontalGallery({ photos, title, storageUrl = '' }: Props) {
     if (!wrapper || !content) return;
     const preference = matchMedia('(prefers-reduced-motion: reduce)');
     let tick: ((seconds: number) => void) | undefined;
-    let resize: ResizeObserver | undefined;
     let fallback = false;
     let intro: gsap.core.Tween | undefined;
 
@@ -40,8 +42,6 @@ export function HorizontalGallery({ photos, title, storageUrl = '' }: Props) {
     const clean = () => {
       if (tick) gsap.ticker.remove(tick);
       tick = undefined;
-      resize?.disconnect();
-      resize = undefined;
       intro?.kill();
       gsap.set(content, { clearProps: 'opacity' });
       engine.current?.destroy();
@@ -63,15 +63,10 @@ export function HorizontalGallery({ photos, title, storageUrl = '' }: Props) {
           engine.current = lenis;
           tick = seconds => lenis.raf(seconds * 1000);
           gsap.ticker.add(tick);
-          if (typeof ResizeObserver !== 'undefined') {
-            resize = new ResizeObserver(() => lenis.resize());
-            resize.observe(content);
-            resize.observe(wrapper);
-          }
           wrapper.dataset.detailScroll = 'lenis-horizontal';
           wrapper.dataset.detailScrollReason = 'ready';
           // Fade only on initial entry, not while a visitor inspects photographs.
-          intro = gsap.fromTo(content, { opacity: 0.72 }, { opacity: 1, duration: 0.35, ease: 'power2.out', clearProps: 'opacity' });
+          intro = gsap.fromTo(content, { opacity: 0.72 }, { opacity: 1, duration: 0.18, ease: 'power2.out', clearProps: 'opacity' });
           return;
         } catch (error) {
           clean();
@@ -103,16 +98,13 @@ export function HorizontalGallery({ photos, title, storageUrl = '' }: Props) {
     if (rail.current) engine.current?.scrollTo(rail.current.scrollLeft, { immediate: true, force: true });
   }
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const element = dialog.current;
     if (!element || !active) return;
-    if (!element.open) element.showModal();
-    closeButton.current?.focus({ preventScroll: true });
-    const stage = element.querySelector('.mh-lightbox-stage');
-    if (!stage || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const tween = gsap.fromTo(stage, { opacity: 0, scale: 0.985 },
-      { opacity: 1, scale: 1, duration: 0.24, ease: 'power2.out', clearProps: 'opacity,transform' });
-    return () => { tween.kill(); gsap.set(stage, { clearProps: 'opacity,transform' }); };
+    if (!element.open) {
+      element.showModal();
+      closeButton.current?.focus({ preventScroll: true });
+    }
   }, [active]);
 
   function shift(direction: number) {
@@ -123,9 +115,21 @@ export function HorizontalGallery({ photos, title, storageUrl = '' }: Props) {
     else element.scrollLeft = target;
   }
   function move(direction: number) {
-    setIndex(current => current === null ? null : Math.max(0, Math.min(photos.length - 1, current + direction)));
+    if(index===null)return;
+    const next=Math.max(0,Math.min(photos.length-1,index+direction));
+    if(next===index)return;
+    const button=track.current?.querySelectorAll<HTMLButtonElement>('.mh-horizontal-open')[next];
+    setPreview(button?capturePreview(button):'');setIndex(next);
   }
   function close() { dialog.current?.close(); }
+
+  const tiles=useMemo(()=>photos.map((photo, i) => <figure className="mh-horizontal-photo" key={photo.src}>
+          <button type="button" className="mh-horizontal-open" aria-haspopup="dialog"
+            aria-label={`Enlarge photograph ${i + 1}: ${photo.alt || photo.caption}`}
+            onClick={event => { settleScroll(); opener.current = event.currentTarget; setPreview(capturePreview(event.currentTarget)); setIndex(i); }}>
+            <RailPhoto src={photo.src} alt={photo.alt || photo.caption} storageUrl={storageUrl} index={i} />
+          </button>
+        </figure>), [photos,storageUrl]);
 
   return <>
     <div ref={rail} className="mh-horizontal-rail" tabIndex={0} role="region"
@@ -136,18 +140,12 @@ export function HorizontalGallery({ photos, title, storageUrl = '' }: Props) {
         }
       }}>
       <div ref={track} className="mh-horizontal-track" data-single={photos.length === 1 ? 'true' : undefined}>
-        {photos.map((photo, i) => <figure className="mh-horizontal-photo" key={photo.src}>
-          <button type="button" className="mh-horizontal-open" aria-haspopup="dialog"
-            aria-label={`Enlarge photograph ${i + 1}: ${photo.alt || photo.caption}`}
-            onClick={event => { settleScroll(); opener.current = event.currentTarget; setIndex(i); }}>
-            <RailPhoto src={photo.src} alt={photo.alt || photo.caption} storageUrl={storageUrl} index={i} />
-          </button>
-        </figure>)}
+        {tiles}
         {!photos.length && <p className="mh-horizontal-empty">No photographs available.</p>}
       </div>
     </div>
     <dialog ref={dialog} className="mh-detail-lightbox" data-lenis-prevent="" aria-label="Full size photograph"
-      onClose={() => { setIndex(null); opener.current?.focus({ preventScroll: true }); }}
+      onClose={() => { setIndex(null); setPreview(''); opener.current?.focus({ preventScroll: true }); }}
       onClick={event => { if (event.target === event.currentTarget) close(); }}
       onKeyDown={event => {
         if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
@@ -157,7 +155,8 @@ export function HorizontalGallery({ photos, title, storageUrl = '' }: Props) {
       {active && <>
         <button ref={closeButton} type="button" className="mh-lightbox-close" aria-label="Close photograph" onClick={close}>×</button>
         <div className="mh-lightbox-stage" onClick={event => { if (event.target === event.currentTarget) close(); }}>
-          <img src={active.src} alt={active.alt || active.caption} draggable={false} />
+          <FastLightboxPhoto key={active.src} src={active.src} alt={active.alt || active.caption} preview={preview} storageUrl={storageUrl}/>
+          <a className="fp-lightbox-original" href={active.src} target="_blank" rel="noopener noreferrer">Original</a>
         </div>
       </>}
     </dialog>
