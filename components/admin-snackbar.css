@@ -1,0 +1,26 @@
+/* Private Studio only. The portal avoids transformed or clipped admin containers. */
+.fp-admin-snackbar-region {
+  position: fixed; z-index: 2147483000; bottom: max(24px, env(safe-area-inset-bottom)); right: max(24px, env(safe-area-inset-right));
+  width: min(420px, calc(100vw - 48px)); pointer-events: none;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+}
+.fp-admin-snackbar {
+  display: grid; grid-template-columns: 30px minmax(0,1fr) 44px; gap: 12px; align-items: start;
+  box-sizing: border-box; width: 100%; padding: 14px 10px 14px 16px; border: 1px solid #383838;
+  border-radius: 10px; background: #171717; color: #fff; box-shadow: 0 8px 28px #0002;
+  pointer-events: auto; animation: fp-snack-enter 150ms ease-out both;
+}
+.fp-admin-snackbar-symbol { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 1px solid #aaa; color: #eee; font-size: 16px; font-weight: 700; }
+.fp-admin-snackbar[data-kind='success'] .fp-admin-snackbar-symbol { color: #9ee6bd; border-color: #65b58c; }
+.fp-admin-snackbar[data-kind='error'] .fp-admin-snackbar-symbol { color: #ffc3c3; border-color: #e58b8b; }
+.fp-admin-snackbar-copy { display: grid; gap: 3px; min-width: 0; padding-block: 2px; overflow-wrap: anywhere; max-height: min(40vh, 240px); overflow-y: auto; }
+.fp-admin-snackbar-copy strong { color: #fff; font-size: 14px; line-height: 1.4; font-weight: 650; }
+.fp-admin-snackbar-copy span { color: #e1e1e1; font-size: 13px; line-height: 1.5; white-space: pre-wrap; }
+.fp-admin-snackbar button.fp-admin-snackbar-close { display: grid; place-items: center; width: 44px; height: 44px; min-width: 44px; margin: -6px 0 0; padding: 0; border: 0; background: transparent; color: #fff; font: 400 25px/1 Arial,sans-serif; cursor: pointer; }
+.fp-admin-snackbar button.fp-admin-snackbar-close:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+@keyframes fp-snack-enter { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+@media(max-width:760px) {
+  .fp-admin-snackbar-region { top: calc(env(safe-area-inset-top, 0px) + 10px); bottom: auto; left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); width: auto; max-width: 480px; margin-inline: auto; }
+  .fp-admin-snackbar { padding-left: 12px; gap: 10px; }
+}
+@media(prefers-reduced-motion:reduce) { .fp-admin-snackbar { animation: none; } }

@@ -48,13 +48,13 @@ export function HomePhotoGallery({photos,storageUrl=''}:{photos:WallPhoto[];stor
     <dialog ref={dialog} className="fp-home-lightbox fp-fast-lightbox" data-lenis-prevent="" aria-label="Full size photograph"
       onClose={()=>{if(dialog.current?.open)return;document.dispatchEvent(new Event('fotolp:photo-modal'));setActive(null);opener.current?.focus({preventScroll:true});opener.current=null;}}
       onClick={event=>{if(event.target===event.currentTarget)dialog.current?.close();}}>
-      {active&&<div className="fp-home-lightbox-frame">
+      {active&&<>
+        <button ref={closeButton} type="button" className="fp-home-lightbox-close fp-lightbox-close-outside" aria-label="Close photograph" onClick={()=>dialog.current?.close()}>Close</button>
+        <div className="fp-home-lightbox-frame">
         <FastLightboxPhoto key={active.photo.key} src={active.photo.src} alt={active.photo.alt} preview={active.preview} storageUrl={storageUrl}/>
-        <button ref={closeButton} type="button" className="fp-home-lightbox-close" aria-label="Close photograph" onClick={()=>dialog.current?.close()}>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="1.5"/></svg>
-        </button>
         <a className="fp-lightbox-original" href={active.photo.src} target="_blank" rel="noopener noreferrer">Original</a>
-      </div>}
+        </div>
+      </>}
     </dialog>
   </>;
 }

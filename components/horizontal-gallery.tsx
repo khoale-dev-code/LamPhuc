@@ -156,7 +156,7 @@ export function HorizontalGallery({ photos, title, storageUrl = '' }: Props) {
         }
       }}>
       {active && <>
-        <button ref={closeButton} type="button" className="mh-lightbox-close" aria-label="Close photograph" onClick={close}>×</button>
+        <button ref={closeButton} type="button" className="mh-lightbox-close fp-lightbox-close-outside" aria-label="Close photograph" onClick={close}>Close</button>
         <div className="mh-lightbox-stage" onClick={event => { if (event.target === event.currentTarget) close(); }}>
           <FastLightboxPhoto key={active.src} src={active.src} alt={active.alt || active.caption} preview={preview} storageUrl={storageUrl}/>
           <a className="fp-lightbox-original" href={active.src} target="_blank" rel="noopener noreferrer">Original</a>

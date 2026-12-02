@@ -1,4 +1,5 @@
 'use client';
+import { useAdminFeedback, useAdminSnackbar } from './admin-snackbar';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import {defaultHome, HOME_BUCKET, HOME_COLUMNS, homeImageStyle, type HomeSettings} from '@/lib/home-settings';
@@ -7,6 +8,7 @@ import '../app/admin/home-settings.css';
 const extensions:Record<string,string>={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/avif':'avif'};
 const explain=(e:unknown)=>e instanceof Error?e.message:typeof e==='object'&&e!==null&&'message' in e?String(e.message):String(e);
 export function HomeSettingsPanel({client,fallbackImage,onBusy,onDirty}:{client:SupabaseClient;fallbackImage:string;onBusy:(value:boolean)=>void;onDirty:(value:boolean)=>void}) {
+  const notifyAdmin=useAdminSnackbar();
   const [saved,setSaved]=useState<HomeSettings|null>(null);
   const [draft,setDraft]=useState<HomeSettings>(defaultHome);
   const [file,setFile]=useState<File|null>(null);
@@ -14,8 +16,8 @@ export function HomeSettingsPanel({client,fallbackImage,onBusy,onDirty}:{client:
   const [device,setDevice]=useState<'desktop'|'mobile'>('desktop');
   const [loading,setLoading]=useState(true);
   const [busy,setBusy]=useState(false);
-  const [error,setError]=useState('');
-  const [notice,setNotice]=useState('');
+  const [error,setError]=useAdminFeedback('error');
+  const [notice,setNotice]=useAdminFeedback('success');
   const [reload,setReload]=useState(0);
   const input=useRef<HTMLInputElement>(null);
   const saving=useRef(false);
@@ -35,8 +37,8 @@ export function HomeSettingsPanel({client,fallbackImage,onBusy,onDirty}:{client:
   const dirty=!!saved&&(!!file||JSON.stringify(saved)!==JSON.stringify(draft));
   useEffect(()=>{onDirty(dirty);return ()=>onDirty(false);},[dirty,onDirty]);
   function field<K extends keyof HomeSettings>(key:K,value:HomeSettings[K]){setDraft(s=>({...s,[key]:value}));setNotice('');}
-  function pick(f?:File){if(!f||busy)return;setError('');if(!extensions[f.type]){setError('Chỉ hỗ trợ JPG, PNG, WebP và AVIF.');return;}if(f.size>10*1024*1024||!f.size){setError('Ảnh phải có dung lượng tối đa 10 MB.');return;}setFile(f);uploaded.current=null;setNotice('');}
-  function reset(){if(!saved)return;setDraft(saved);setFile(null);uploaded.current=null;setNotice('');setError('');}
+  function pick(f?:File){if(!f||busy)return;setError('');if(!extensions[f.type]){setError('Chỉ hỗ trợ JPG, PNG, WebP và AVIF.');return;}if(f.size>10*1024*1024||!f.size){setError('Ảnh phải có dung lượng tối đa 10 MB.');return;}setFile(f);uploaded.current=null;setNotice('');notifyAdmin('info','Đã chọn ảnh nền. Bấm Lưu để áp dụng.');}
+  function reset(){if(!saved)return;setDraft(saved);setFile(null);uploaded.current=null;setNotice('');setError('');notifyAdmin('info','Đã hoàn tác thay đổi chưa lưu.');}
   async function save(e:FormEvent){
     e.preventDefault();if(!saved||saving.current)return;
     const title=draft.title.trim();if(!title||title.length>40){setError('Tên hiển thị phải từ 1 đến 40 ký tự.');return;}

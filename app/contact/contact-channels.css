@@ -1,0 +1,21 @@
+/* Contact channels: scoped, no client JS or animation engine. */
+.mh-contact-editorial .fp-contact-channels { width: 100%; max-width: 580px; min-width: 0; margin: clamp(28px, 5vw, 44px) auto 0; color: #111; font: 400 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; text-align: center; }
+.fp-contact-channels .fp-channels-eyebrow { margin: 0 0 14px; font-size: 10px; font-weight: 600; letter-spacing: .18em; color: #666; }
+.mh-contact-editorial .fp-contact-channels .mh-contact-inquiry { width: 100%; max-width: none; margin: 0; }
+.fp-contact-channels .fp-channels-divider { display: flex; align-items: center; gap: 14px; margin: 20px 0; font-size: 11px; color: #666; }
+.fp-channels-divider::before,.fp-channels-divider::after { content: ''; flex: 1; height: 1px; background: #e5e5e5; }
+.fp-contact-channels .fp-channels-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.fp-contact-channels .fp-channels-grid[data-single=true] { grid-template-columns: minmax(0,1fr); }
+.fp-contact-channels .fp-channel { display: flex; flex-direction: column; min-width: 0; border: 1px solid #d6d6d6; border-radius: 0; background: #fff; }
+.fp-contact-channels .fp-channel a { color: #111; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.fp-contact-channels .fp-channel-main { display: flex; flex: 1; min-height: 116px; padding: 18px 8px 14px; gap: 5px; flex-direction: column; justify-content: center; align-items: center; text-align: center; transition: background-color .15s, color .15s; }
+.fp-channel-main svg { flex: none; margin-bottom: 4px; }
+.fp-channel-main strong { font-size: 15px; font-weight: 650; }
+.fp-channel-main span { font-size: 11px; color: #626262; }
+.fp-contact-channels .fp-channel-fallback { display: grid; place-items: center; min-height: 44px; padding: 8px; border-top: 1px solid #e6e6e6; font-size: 12px; color: #555; }
+.fp-contact-channels .fp-channels-note { margin: 13px 0 0; font-size: 11px; color: #666; }
+.fp-contact-channels a:focus-visible { outline: 2px solid #111; outline-offset: -3px; }
+@media (hover:hover) and (pointer:fine) { .fp-contact-channels .fp-channel-main:hover { background: #111; color: #fff; } .fp-channel-main:hover span { color: #ddd; } .fp-contact-channels .fp-channel-fallback:hover { background: #f5f5f5; } }
+@media(max-width:480px) { .mh-contact-editorial .fp-contact-channels { max-width: 100%; } .fp-contact-channels .fp-channel-main { min-height: 105px; } .fp-contact-channels .fp-channels-grid { gap: 8px; } }
+@media(max-width:300px) { .fp-contact-channels .fp-channels-grid { grid-template-columns: 1fr; } }
+@media(prefers-reduced-motion:reduce) { .fp-contact-channels .fp-channel-main { transition: none; } }

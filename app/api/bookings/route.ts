@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { validateBooking } from '@/lib/booking-validation';
+import { bookingEmailConfigured, notifyBooking } from '@/lib/booking-email';
 export const runtime = 'nodejs';
 const respond = (error: string, status: number) => NextResponse.json({ error }, { status });
 export async function POST(request: Request) {
@@ -47,9 +48,18 @@ export async function POST(request: Request) {
     return respond('Please check all fields.', 400);
   try {
     const client = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
-    const { error } = await client.from('bookings').insert(booking);
-    if (error)
-      throw error;
+    const { data: saved, error } = await client.from('bookings')
+      .insert({ ...booking, email_notification: bookingEmailConfigured() ? 'pending' : 'not_configured' })
+      .select('id').single();
+    if (error || !saved) throw error || new Error('Booking insert failed');
+    // The enquiry is already committed. Never report an email failure as a failed booking.
+    try {
+      const notification = await notifyBooking(saved.id, booking);
+      const { error: notifyError } = await client.from('bookings').update({ email_notification: notification }).eq('id', saved.id);
+      if (notifyError) console.warn('Could not record booking email status');
+    } catch {
+      console.warn('Booking saved, but notification status could not be recorded');
+    }
     return NextResponse.json({ ok: true }, { status: 201 });
   }
   catch (error) {

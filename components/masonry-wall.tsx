@@ -1,14 +1,14 @@
 'use client';
-import { useLayoutEffect, useRef, type ReactNode } from 'react';
+import { Children, useLayoutEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
 import '../app/photo-performance.css';
 
 // Assign columns once per width change. Late image sizes only shift the
 // following items in the same column; they never reshuffle the whole wall.
-export function MasonryWall({children,few,stagger=false}:{children:ReactNode;few:boolean;stagger?:boolean}){
+function PackedMasonryWall({children,few,stagger=false}:{children:ReactNode;few:boolean;stagger?:boolean}){
   const root=useRef<HTMLDivElement>(null);
   useLayoutEffect(()=>{
     const wall=root.current;
-    if(!wall || typeof ResizeObserver==='undefined')return;
+    if(!wall || typeof ResizeObserver==='undefined' || mobileColumns()>0)return;
     const items=Array.from(wall.querySelectorAll<HTMLElement>(':scope > .fp-wall-item'));
     if(!items.length)return;
     const index=new Map<Element,number>(items.map((item,i)=>[item,i]));
@@ -79,4 +79,32 @@ export function MasonryWall({children,few,stagger=false}:{children:ReactNode;few
     };
   },[children,few,stagger]);
   return <div ref={root} className="fp-photo-wall" data-few={few?'true':'false'} aria-label="Photographs">{children}</div>;
+}
+
+// Native columns on touch devices: no image observers, animation frames, or
+// absolute-position recalculations. Column membership changes only at a breakpoint.
+const mobileQueries=['(hover: none) and (pointer: coarse)','(max-width: 300px)','(max-width: 650px)','(max-width: 1050px)','(min-width: 1800px)'];
+function mobileColumns(){
+  if(typeof window==='undefined'||!window.matchMedia(mobileQueries[0]).matches)return 0;
+  if(window.matchMedia(mobileQueries[1]).matches)return 1;
+  if(window.matchMedia(mobileQueries[2]).matches)return 2;
+  if(window.matchMedia(mobileQueries[3]).matches)return 3;
+  return window.matchMedia(mobileQueries[4]).matches?5:4;
+}
+function subscribeMobile(callback:()=>void){
+  const queries=mobileQueries.map(query=>window.matchMedia(query));
+  queries.forEach(query=>query.addEventListener('change',callback));
+  return()=>queries.forEach(query=>query.removeEventListener('change',callback));
+}
+const serverColumns=()=>0;
+export function MasonryWall({children,few,stagger=false}:{children:ReactNode;few:boolean;stagger?:boolean}){
+  const mobile=useSyncExternalStore(subscribeMobile,mobileColumns,serverColumns);
+  if(!mobile)return <PackedMasonryWall few={few} stagger={stagger}>{children}</PackedMasonryWall>;
+  const tiles=Children.toArray(children);
+  const count=Math.max(1,Math.min(mobile,few?3:mobile,tiles.length));
+  const columns=Array.from({length:count},()=>[] as ReactNode[]);
+  tiles.forEach((tile,index)=>columns[index%count].push(tile));
+  return <div className="fp-photo-wall" data-masonry="native-columns" data-few={few?'true':'false'} data-stagger={stagger?'true':'false'} aria-label="Photographs">
+    {columns.map((column,index)=><div className="fp-native-column" key={index} style={{paddingTop:stagger?Math.min(index*7,21):0}}>{column}</div>)}
+  </div>;
 }

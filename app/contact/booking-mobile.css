@@ -1,0 +1,49 @@
+/* FotoLP: booking layout, scoped to Contact. No global scroll or motion changes. */
+.mh-contact-page.mh-contact-editorial,
+.mh-contact-editorial .mh-contact-content,
+.mh-contact-editorial .mh-contact-copy,
+.mh-contact-editorial .fp-contact-channels,
+.mh-contact-editorial .mh-contact-inquiry { box-sizing: border-box; min-width: 0; }
+.mh-contact-editorial .mh-contact-copy { overflow-wrap: anywhere; }
+.mh-contact-editorial .mh-contact-inquiry > summary.fp-booking-toggle {
+  display: grid; place-items: center; min-width: 0; min-height: 56px; padding: 14px 12px;
+  white-space: normal; text-wrap: balance; line-height: 1.45; letter-spacing: 0; touch-action: manipulation;
+}
+.mh-contact-editorial .mh-contact-inquiry > summary.fp-booking-toggle span { transform: none; max-width: 100%; }
+.mh-contact-editorial .mh-contact-inquiry .booking-section { position: relative; width: 100%; max-width: 100%; min-width: 0; }
+.mh-contact-editorial .mh-contact-inquiry .shell.booking-grid { display: grid; grid-template-columns: minmax(0,1fr); width: 100%; max-width: 100%; min-width: 0; padding: 0; margin: 0; }
+.mh-contact-editorial .mh-contact-inquiry .booking-grid > div { width: 100%; min-width: 0; max-width: 100%; }
+.mh-contact-editorial .mh-contact-inquiry .booking-form { min-width: 0; width: 100%; grid-template-columns: minmax(0,1fr); }
+.mh-contact-editorial .mh-contact-inquiry .booking-form label { grid-template-columns: minmax(0,1fr); min-width: 0; }
+.mh-contact-editorial .mh-contact-inquiry .booking-form :is(input,select,textarea) {
+  display: block; box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; min-inline-size: 0;
+  font-size: 16px; line-height: 1.5; min-height: 52px; scroll-margin-block: 90px 24px;
+}
+.mh-contact-editorial .mh-contact-inquiry .booking-form input[type='date'] {
+  -webkit-appearance: none; appearance: none; -webkit-min-logical-width: 0; min-inline-size: 0;
+  min-height: 52px; text-align: left; color-scheme: light;
+}
+.mh-contact-editorial .mh-contact-inquiry .booking-form input[type='date']::-webkit-date-and-time-value { text-align: left; min-height: 1.5em; }
+.mh-contact-editorial .mh-contact-inquiry .booking-form input[type='date']::-webkit-datetime-edit { padding: 0; }
+.mh-contact-editorial .mh-contact-inquiry .booking-form textarea { min-height: 140px; resize: vertical; }
+.mh-contact-editorial .mh-contact-inquiry .booking-form .honeypot { position: absolute; inset: 0 auto auto 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); pointer-events: none; }
+.mh-contact-editorial .mh-contact-inquiry .booking-form [role='status']:not(:empty) { display: block; border: 1px solid #cfcfcb; padding: 12px; background: #fff; overflow-wrap: anywhere; }
+.mh-contact-editorial .mh-contact-inquiry .booking-form [data-result='sent']:not(:empty) { border-color: #a8c7ad; color: #205a32; background: #f4faf4; }
+.mh-contact-editorial .mh-contact-inquiry .booking-form [data-result='error']:not(:empty) { border-color: #d5aaaa; color: #9b2828; background: #fff7f7; }
+.mh-contact-editorial .mh-contact-inquiry .booking-form .button { min-height: 56px; white-space: normal; touch-action: manipulation; }
+.mh-contact-editorial .mh-contact-inquiry .booking-form .button::before,
+.mh-contact-editorial .mh-contact-inquiry .booking-form .button::after { display: none; content: none; }
+@media(max-width:640px) {
+  .mh-contact-page.mh-contact-editorial { padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right)); }
+  .mh-contact-editorial .fp-contact-channels { margin-top: 28px; }
+  .mh-contact-editorial .mh-contact-inquiry .booking-section { padding: 16px 12px; }
+  .mh-contact-editorial .mh-contact-inquiry .booking-form .form-row { grid-template-columns: minmax(0,1fr); gap: 16px; }
+  .mh-contact-editorial .mh-contact-inquiry .booking-form { gap: 16px; }
+  .mh-contact-editorial .mh-contact-inquiry .booking-form label { font-size: 13px; }
+  .mh-contact-editorial .mh-contact-inquiry .booking-form :is(input,select,textarea) { padding-inline: 11px; }
+  .mh-contact-editorial .fp-contact-channels .fp-channels-grid { gap: 10px; }
+}
+@media(max-width:360px) {
+  .mh-contact-editorial .fp-contact-channels .fp-channels-grid { grid-template-columns: minmax(0,1fr); }
+  .mh-contact-editorial .mh-contact-inquiry .booking-section { padding-inline: 10px; }
+}
